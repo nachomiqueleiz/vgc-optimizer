@@ -1,0 +1,40 @@
+<UserControl x:Class="WinForge.Views.TitleBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+             Height="36" Background="Transparent">
+    <!-- Los botones usan la fuente de iconos: el globo de ayuda lleva su propia fuente de texto, si no se vería como cuadritos -->
+    <UserControl.Resources>
+        <Style x:Key="CaptionTip" TargetType="ToolTip">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Título (opcional): la zona libre de la barra arrastra la ventana gracias a WindowChrome -->
+        <TextBlock x:Name="TitleText" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="12.5" Foreground="{StaticResource Brush.TextMuted}"
+                   TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="MinButton" Style="{StaticResource Button.Caption}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Content="&#xE921;" Click="OnMinimize">
+                <Button.ToolTip>
+                    <ToolTip Style="{StaticResource CaptionTip}" Content="{DynamicResource Window.Minimize}" />
+                </Button.ToolTip>
+            </Button>
+            <Button x:Name="MaxButton" Style="{StaticResource Button.Caption}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Content="&#xE922;" Click="OnMaximize">
+                <Button.ToolTip>
+                    <ToolTip x:Name="MaxTip" Style="{StaticResource CaptionTip}" Content="{DynamicResource Window.Maximize}" />
+                </Button.ToolTip>
+            </Button>
+            <Button x:Name="CloseButton" Style="{StaticResource Button.CaptionClose}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Content="&#xE8BB;" Click="OnClose">
+                <Button.ToolTip>
+                    <ToolTip Style="{StaticResource CaptionTip}" Content="{DynamicResource Window.Close}" />
+                </Button.ToolTip>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

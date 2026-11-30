@@ -1,0 +1,80 @@
+<UserControl x:Class="WinForge.Views.CheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Check.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Check.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                <TextBlock TextWrapping="Wrap" Text="{DynamicResource Check.Help}" />
+            </Border>
+
+            <!-- Resumen -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding SummaryTitle}" FontSize="18" FontWeight="SemiBold" Foreground="{Binding SummaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SummaryDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,8,0" Command="{Binding RunCommand}" Content="{DynamicResource Check.Rerun}" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding FixAllCommand}" Content="{DynamicResource Check.FixAll}" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,12,0,0" Minimum="0" Maximum="{Binding Total, Mode=OneWay}" Value="{Binding Done, Mode=OneWay}"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Hint}" Margin="0,8,0,0"
+                               Visibility="{Binding Status, Converter={StaticResource StringToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{StaticResource Brush.Bg2}" CornerRadius="8" Padding="16,12" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Estado: ✓ bien, ! revisar, i aviso, ? no se pudo comprobar -->
+                                <TextBlock Text="{Binding StateGlyph}" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="{Binding StateBrush}"
+                                           VerticalAlignment="Center" Width="30" Margin="0,0,10,0" />
+
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="14" Foreground="{StaticResource Brush.TextMuted}"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    <TextBlock Text="{Binding Note}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentSoft}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <Button Style="{StaticResource Button.Ghost}" Padding="12,6" FontSize="12" Margin="0,0,8,0" Command="{Binding UndoCommand}"
+                                            Content="{DynamicResource Check.Undo}" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}" />
+                                    <Button Style="{StaticResource Button.Accent}" Padding="14,6" FontSize="12.5" Command="{Binding FixCommand}" Content="{Binding FixText}"
+                                            Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

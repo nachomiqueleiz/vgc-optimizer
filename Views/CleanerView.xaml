@@ -1,0 +1,102 @@
+<UserControl x:Class="WinForge.Views.CleanerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Clean.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Clean.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                <TextBlock TextWrapping="Wrap" Text="{DynamicResource Clean.Help}" />
+            </Border>
+
+            <!-- La app corre con otra cuenta de administrador distinta de la del usuario: se explica sobre qué carpetas se limpia -->
+            <Border Background="#22F5A524" BorderBrush="{StaticResource Brush.Warn}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,16"
+                    Visibility="{Binding HasProfileNote, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding ProfileNote}" Foreground="{StaticResource Brush.Warn}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Limpieza rápida -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Clean.Quick}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Clean.QuickDesc}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource Button.Ghost}" Command="{Binding ScanCommand}" Content="{DynamicResource Clean.Scan}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding CleanCommand}" Content="{DynamicResource Clean.CleanSelected}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Brush.Bg2}" CornerRadius="8" Padding="14,10" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                                <Border Style="{StaticResource Badge}" Visibility="{Binding Recommended, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.Good}" Text="{DynamicResource Clean.Safe}" />
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Hint}" Margin="0,2,0,0" />
+                                            <!-- Resultado de la última limpieza: cuánto se borró y, si algo no se pudo, cuántos archivos y por qué -->
+                                            <TextBlock Text="{Binding ResultText}" Foreground="{Binding ResultBrush}" FontSize="12.5" FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="{Binding ScanNote}" Foreground="{StaticResource Brush.Warn}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                       Visibility="{Binding HasScanNote, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Brush.AccentSoft}" Margin="14,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Muted}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedText}" FontWeight="SemiBold" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Analizador de disco -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Clean.AnalyzerTitle}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Clean.AnalyzerDesc}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource Button.Accent}"
+                            Command="{Binding OpenAnalyzerCommand}" Content="{DynamicResource Clean.AnalyzerOpen}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

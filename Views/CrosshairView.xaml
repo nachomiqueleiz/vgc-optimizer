@@ -1,0 +1,165 @@
+<UserControl x:Class="WinForge.Views.CrosshairView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Xh.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Xh.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                <TextBlock TextWrapping="Wrap" Text="{DynamicResource Xh.Help}" />
+            </Border>
+
+            <!-- Activar -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Xh.Enable.Title}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,14,0" Text="{DynamicResource Xh.Enable.Desc}" />
+                        <TextBlock Foreground="{StaticResource Brush.Warn}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding HiddenNote}"
+                                   Visibility="{Binding HiddenNote, Converter={StaticResource StringToVis}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding EnabledText}" HorizontalAlignment="Right" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,0,4" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled, Mode=TwoWay}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Vista previa -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Xh.Preview.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,12" Text="{DynamicResource Xh.Preview.Desc}" />
+                    <Border CornerRadius="10" Height="150">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#27402B" Offset="0" />
+                                <GradientStop Color="#1E2A3C" Offset="0.5" />
+                                <GradientStop Color="#3A2B2B" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <ContentControl Content="{Binding Preview}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Aspecto -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Xh.Look.Title}" />
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,12,0,6" Text="{DynamicResource Xh.Style.Label}" />
+                    <ListBox Style="{StaticResource TabStripListBox}" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle, Mode=TwoWay}" HorizontalAlignment="Left" />
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,12,0,8" Text="{DynamicResource Xh.Color.Label}" />
+                    <ItemsControl ItemsSource="{Binding Colors}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding Select}" ToolTip="{Binding Name}" Margin="0,0,10,0" Padding="0" Width="34" Height="34" Cursor="Hand" Background="Transparent" BorderThickness="0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse x:Name="Ring" Stroke="{StaticResource Brush.Text}" StrokeThickness="2" Opacity="0" />
+                                                <Ellipse Fill="{Binding Brush}" Margin="4" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Ring" Property="Opacity" Value="0.5" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" MaxWidth="360" />
+                            <ColumnDefinition Width="64" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{DynamicResource Xh.Size}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <Slider Grid.Column="1" Minimum="2" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,0,8" Value="{Binding Size, Mode=TwoWay}" />
+                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="1" Text="{DynamicResource Xh.Thickness}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,0,8" Value="{Binding Thickness, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ThicknessText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="2" Text="{DynamicResource Xh.Gap}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,0,8" Value="{Binding Gap, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding GapText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="3" Text="{DynamicResource Xh.Opacity}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+                        <Slider Grid.Row="3" Grid.Column="1" Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" Value="{Binding Opacity, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding OpacityText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <CheckBox Margin="0,14,0,0" IsChecked="{Binding Outline, Mode=TwoWay}" Content="{DynamicResource Xh.Outline}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Posición y cuándo -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Xh.Where.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{DynamicResource Xh.Where.Desc}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" MaxWidth="360" />
+                            <ColumnDefinition Width="64" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{DynamicResource Xh.OffsetX}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <Slider Grid.Column="1" Minimum="-200" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,0,8" Value="{Binding OffsetX, Mode=TwoWay}" />
+                        <TextBlock Grid.Column="2" Text="{Binding OffsetXText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="1" Text="{DynamicResource Xh.OffsetY}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+                        <Slider Grid.Row="1" Grid.Column="1" Minimum="-200" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Value="{Binding OffsetY, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OffsetYText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding CenterCommand}" Content="{DynamicResource Xh.Center}" />
+
+                    <Border Height="1" Background="{StaticResource Brush.Border}" Margin="0,16,0,14" />
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Text="{DynamicResource Xh.When.Title}" />
+                    <ListBox Style="{StaticResource TabStripListBox}" ItemsSource="{Binding Whens}" SelectedItem="{Binding SelectedWhen, Mode=TwoWay}" HorizontalAlignment="Left" />
+                    <TextBlock Style="{StaticResource Text.Hint}" TextWrapping="Wrap" Text="{Binding WhenHint}" />
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,14,0,6" Text="{DynamicResource Xh.Hotkey.Label}" />
+                    <ComboBox Width="220" HorizontalAlignment="Left" ItemsSource="{Binding Hotkeys}" SelectedItem="{Binding SelectedHotkey, Mode=TwoWay}" />
+
+                    <Border Background="#22F5A524" BorderBrush="{StaticResource Brush.Warn}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,16,0,0">
+                        <TextBlock Foreground="{StaticResource Brush.Warn}" TextWrapping="Wrap" Text="{DynamicResource Xh.Warning}" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

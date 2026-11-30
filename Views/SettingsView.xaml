@@ -1,0 +1,383 @@
+﻿<UserControl x:Class="WinForge.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Settings.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Settings.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- Idioma -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Language}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.LanguageDesc}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" Width="180" VerticalAlignment="Center"
+                              ItemsSource="{Binding Language.Languages}" DisplayMemberPath="NativeName" SelectedValuePath="Code"
+                              SelectedValue="{Binding Language.SelectedCode, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
+            <!-- Actualizaciones de la app -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Update.Title}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,0">
+                                <Run Text="{DynamicResource Update.Current}" /><Run Text=" " /><Run Text="{Binding Update.CurrentVersion, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  ·  " /><Run Text="{Binding Update.LastCheckText, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,8,0" Command="{Binding Update.CheckCommand}" Content="{DynamicResource Update.CheckNow}" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding Update.InstallCommand}" Content="{DynamicResource Update.Install}"
+                                    Visibility="{Binding Update.HasUpdate, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentSoft}" Margin="0,10,0,0" Text="{Binding Update.AvailableTitle}"
+                               Visibility="{Binding Update.HasUpdate, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding Update.Status}"
+                               Visibility="{Binding Update.Status, Converter={StaticResource StringToVis}}" />
+                    <ProgressBar Style="{StaticResource ThinProgress}" Minimum="0" Maximum="1" Value="{Binding Update.Progress, Mode=OneWay}" Margin="0,8,0,0"
+                                 Visibility="{Binding Update.IsDownloading, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Foreground="{StaticResource Brush.Warn}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Text="{DynamicResource Update.NotConfigured}"
+                               Visibility="{Binding Update.NotConfigured, Converter={StaticResource BoolToVis}}" />
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Text="{DynamicResource Update.Auto}" />
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Update.AutoCheck, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Ayuda para empezar: recorrido, bienvenida y consejos -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Guide.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,12" Text="{DynamicResource Settings.Guide.Desc}" />
+                    <WrapPanel>
+                        <Button Style="{StaticResource Button.Accent}" Margin="0,0,8,8" Command="{Binding RestartTourCommand}" Content="{DynamicResource Settings.Guide.Tour}" />
+                        <Button Style="{StaticResource Button.Ghost}" Margin="0,0,8,8" Command="{Binding RestartWelcomeCommand}" Content="{DynamicResource Settings.Guide.Welcome}" />
+                    </WrapPanel>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.Guide.Tips}" />
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowTips, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <!-- Diseño del menú: compacto (secciones con pestañas) o clásico (lista completa) -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Menu.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.Menu.Desc}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    <UniformGrid Columns="2">
+                        <Button Command="{Binding UseCompactMenuCommand}" Margin="0,0,6,0" Padding="16,14" Cursor="Hand" HorizontalContentAlignment="Stretch" Foreground="{StaticResource Brush.Text}">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{StaticResource Brush.Bg2}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CompactMenu}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" FontSize="15" Text="{DynamicResource Settings.Menu.Compact}" />
+                                <TextBlock Style="{StaticResource Text.Hint}" Margin="0,4,0,0" Text="{DynamicResource Settings.Menu.Compact.Desc}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding UseClassicMenuCommand}" Margin="6,0,0,0" Padding="16,14" Cursor="Hand" HorizontalContentAlignment="Stretch" Foreground="{StaticResource Brush.Text}">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{StaticResource Brush.Bg2}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CompactMenu}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" FontSize="15" Text="{DynamicResource Settings.Menu.Classic}" />
+                                <TextBlock Style="{StaticResource Text.Hint}" Margin="0,4,0,0" Text="{DynamicResource Settings.Menu.Classic.Desc}" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+            <!-- Color de acento -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Accent}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.AccentDesc}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    <ItemsControl ItemsSource="{Binding Accents}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding Select}" ToolTip="{Binding Name}" Margin="0,0,10,0" Padding="0" Width="34" Height="34" Cursor="Hand" Background="Transparent" BorderThickness="0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse x:Name="Ring" Stroke="{StaticResource Brush.Text}" StrokeThickness="2" Opacity="0" />
+                                                <Ellipse Fill="{Binding Brush}" Margin="4" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Ring" Property="Opacity" Value="0.5" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Ayuda en pantalla -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.ShowHelp}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.ShowHelpDesc}" TextWrapping="Wrap" Margin="0,4,14,0" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowHelp, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
+            <!-- Ventana y segundo plano -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Window.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.Window.Desc}" Margin="0,4,0,14" />
+
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Settings.CloseToTray}" />
+                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Settings.CloseToTrayDesc}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Settings.MinimizeToTray}" />
+                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Settings.MinimizeToTrayDesc}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Settings.StartWithWindows}" />
+                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Settings.StartWithWindowsDesc}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Text="{Binding AutoStartStatus}" Foreground="{StaticResource Brush.Bad}" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding AutoStartStatus, Converter={StaticResource StringToVis}}" />
+
+                    <Border Height="1" Background="{StaticResource Brush.Border}" Margin="0,16" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Text="{DynamicResource Settings.ExitDesc}" />
+                        <Button Grid.Column="1" Style="{StaticResource Button.Ghost}" Margin="14,0,0,0"
+                                Command="{Binding ExitCommand}" Content="{DynamicResource Settings.Exit}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Puntos de restauración -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Restore.Title}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.Restore.Desc}" Margin="0,4,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Accent}" Command="{Binding CreateRestorePointCommand}"
+                                Content="{DynamicResource Settings.Restore.Create}" />
+                        <TextBlock Text="{Binding RestoreStatus}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="16,0,0,0" MaxWidth="520" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Text.Hint}" Margin="0,10,0,0" Text="{DynamicResource Settings.Restore.Note}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Permisos -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Permissions}" />
+
+                    <Grid Margin="0,12,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Settings.AlwaysAdmin}" />
+                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Settings.AlwaysAdminDesc}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysRunAsAdmin, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,0,0,10"
+                            Command="{Binding RestartAsAdminCommand}" Content="{DynamicResource App.RestartAdmin}"
+                            Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVis}}" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.Elevated}" />
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{DynamicResource Common.No}" />
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Bad}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsElevated}" Value="True">
+                                            <Setter Property="Text" Value="{DynamicResource Common.Yes}" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Good}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Settings.KernelPrivileges}" />
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{DynamicResource Common.No}" />
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Bad}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PrivilegesGranted}" Value="True">
+                                            <Setter Property="Text" Value="{DynamicResource Common.Yes}" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Good}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Registro de cambios -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.Log.Title}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Style="{StaticResource Button.Ghost}" Command="{Binding OpenDataFolderCommand}"
+                                    Content="{DynamicResource Settings.Log.OpenFolder}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource Button.Ghost}" Command="{Binding ClearLogCommand}"
+                                    Content="{DynamicResource Settings.Log.Clear}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Background="#0F1017" CornerRadius="8" Margin="0,12,0,0" Height="260">
+                        <Grid>
+                            <TextBlock Style="{StaticResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Text="{DynamicResource Settings.Log.Empty}"
+                                       Visibility="{Binding LogEntries.Count, Converter={StaticResource ZeroToVis}}" />
+                            <ListBox ItemsSource="{Binding LogEntries}" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Display}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,8,0,0" Text="{Binding DataFolder}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Acerca de -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Settings.About}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6,0,0" Text="{DynamicResource App.Tagline}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,2,0,0" Text="{Binding VersionText}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

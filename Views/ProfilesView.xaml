@@ -1,0 +1,137 @@
+<UserControl x:Class="WinForge.Views.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <Grid>
+        <!-- ================= Lista de perfiles ================= -->
+        <Grid Visibility="{Binding IsEditing, Converter={StaticResource InverseBoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,14,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Profiles.Title}" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Profiles.Subtitle}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding ImportCommand}" Content="{DynamicResource Common.Import}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding NewCommand}" Content="{DynamicResource Profiles.New}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Acciones sobre el perfil seleccionado -->
+            <StackPanel Grid.Row="1" Margin="0,0,14,4">
+                <WrapPanel>
+                    <Button Style="{StaticResource Button.Accent}" Command="{Binding ReviewCommand}" Content="{DynamicResource Profiles.Review}" Margin="0,0,8,8"
+                            ToolTip="{DynamicResource Profiles.ReviewTip}" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding ApplyCommand}" Content="{DynamicResource Profiles.Apply}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding EditCommand}" Content="{DynamicResource Common.Edit}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding ExportCommand}" Content="{DynamicResource Common.Export}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding DeleteCommand}" Content="{DynamicResource Common.Delete}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource Button.Ghost}" Command="{Binding ClearActiveCommand}" Content="{DynamicResource Profiles.ClearActive}" Margin="0,0,0,8"
+                            ToolTip="{DynamicResource Profiles.ClearActiveTip}" Visibility="{Binding HasActive, Converter={StaticResource BoolToVis}}" />
+                </WrapPanel>
+                <CheckBox IsChecked="{Binding RestorePointFirst, Mode=TwoWay}" Margin="0,4,0,0" Content="{DynamicResource Profiles.RestorePointFirst}" />
+                <TextBlock Style="{StaticResource Text.Hint}" Margin="26,2,0,0" Text="{DynamicResource Profiles.RestorePointFirstHint}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Muted}" Margin="0,10,0,0"
+                           Visibility="{Binding StatusText, Converter={StaticResource StringToVis}}" />
+            </StackPanel>
+
+            <!-- La propia ListBox hace scroll (dentro de otro ScrollViewer se tragaría la rueda del ratón) -->
+            <ListBox Grid.Row="2" Style="{StaticResource CardListBox}" Margin="0,0,14,12"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Margin="0,0,10,0" />
+                                <Border Style="{StaticResource Badge}" Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.Good}" Text="{DynamicResource Profiles.ActiveBadge}" />
+                                </Border>
+                                <Border Style="{StaticResource Badge}" Visibility="{Binding IsForYou, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource Brush.AccentSoft}" Text="{DynamicResource Profiles.ForYou}" />
+                                </Border>
+                                <Border Style="{StaticResource Badge}" Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.TextMuted}" Text="{DynamicResource Profiles.BuiltIn}" />
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0"
+                                       Visibility="{Binding Description, Converter={StaticResource StringToVis}}" />
+                            <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource Brush.AccentSoft}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- ================= Editor ================= -->
+        <Grid Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="0,0,14,12">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Profiles.Editor}" Margin="0,0,0,14" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Profiles.Name}" Margin="0,0,0,4" />
+                <TextBox Text="{Binding EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Profiles.Description}" Margin="0,0,0,4" />
+                <TextBox Text="{Binding EditDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                <CheckBox IsChecked="{Binding EditIncludeRam, Mode=TwoWay}" Content="{DynamicResource Profiles.IncludeRam}" Margin="0,0,0,10" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Profiles.TweaksIncluded}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12" Margin="0,0,6,0"
+                                Command="{Binding SelectAllCommand}" Content="{DynamicResource Profiles.SelectAll}" />
+                        <Button Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12" Margin="0,0,6,0"
+                                Command="{Binding SelectRecommendedCommand}" Content="{DynamicResource Profiles.SelectRecommended}" />
+                        <Button Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12"
+                                Command="{Binding SelectNoneCommand}" Content="{DynamicResource Profiles.SelectNone}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding EditChoices}" Margin="0,0,14,12">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Brush.Bg1}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                    CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Category}" Style="{StaticResource Text.Muted}" FontSize="11" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,4,0,0">
+                <Button Style="{StaticResource Button.Accent}" Command="{Binding SaveEditCommand}" Content="{DynamicResource Common.Save}" Margin="0,0,8,0" />
+                <Button Style="{StaticResource Button.Ghost}" Command="{Binding CancelEditCommand}" Content="{DynamicResource Common.Cancel}" />
+                <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brush.Warn}" VerticalAlignment="Center" Margin="14,0,0,0" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

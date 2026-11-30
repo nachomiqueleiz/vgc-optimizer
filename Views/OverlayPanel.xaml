@@ -1,0 +1,77 @@
+<UserControl x:Class="WinForge.Views.OverlayPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.FontFamily="Cascadia Mono, Consolas, Segoe UI"
+             TextElement.FontSize="13">
+    <!-- El mismo dibujo se usa en la ventana del juego y en la vista previa de la pantalla Overlay.
+         El fondo lleva la transparencia; el texto siempre se ve entero. -->
+    <Border CornerRadius="10" Padding="12,8" BorderThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Border.Background>
+            <SolidColorBrush Color="#0B0C10" Opacity="{Binding PanelOpacity}" />
+        </Border.Background>
+        <Border.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
+        </Border.LayoutTransform>
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="#33FFFFFF" />
+                <Style.Triggers>
+                    <!-- En modo mover se ve un borde violeta: así se nota que se puede agarrar -->
+                    <DataTrigger Binding="{Binding IsMoveMode}" Value="True">
+                        <Setter Property="BorderBrush" Value="#A78BFA" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+
+        <StackPanel>
+            <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                        <Setter Property="ItemsPanel">
+                            <Setter.Value>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Vertical" />
+                                </ItemsPanelTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHorizontal}" Value="True">
+                                <Setter Property="ItemsPanel">
+                                    <Setter.Value>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ItemsControl.Style>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,1,18,1">
+                            <TextBlock Text="{Binding Label}" Width="44" FontSize="11" FontWeight="SemiBold" Foreground="#A78BFA" VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{Binding Segments}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Programa al que pertenecen los FPS -->
+            <TextBlock Text="{Binding Application}" FontSize="10" Foreground="#9A9AA8" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" MaxWidth="260"
+                       Visibility="{Binding HasApplication, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+    </Border>
+</UserControl>

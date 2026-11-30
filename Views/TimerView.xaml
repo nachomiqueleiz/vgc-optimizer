@@ -1,0 +1,153 @@
+<UserControl x:Class="WinForge.Views.TimerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Timer.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Timer.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- Estado real del temporizador -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.Coarsest}" />
+                            <TextBlock Text="{Binding CoarsestText}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.Finest}" />
+                            <TextBlock Text="{Binding FinestText}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.Current}" />
+                            <TextBlock Text="{Binding CurrentText}" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.AccentSoft}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3">
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.Held}" />
+                            <TextBlock Text="{Binding HeldText}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,12,0,0" Text="{DynamicResource Timer.StateNote}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Verificación real: lo que Windows hace AHORA, no lo que la app cree haber pedido -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Timer.Verify}" />
+                    <TextBlock Text="{Binding VerdictText}" Foreground="{Binding VerdictBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding LiveText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding ReassertText}" Style="{StaticResource Text.Hint}" Margin="0,6,0,0"
+                               Visibility="{Binding HasReasserts, Converter={StaticResource BoolToVis}}" />
+                    <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding ReapplyCommand}" Content="{DynamicResource Timer.Reapply}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Mantener la resolución -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Timer.Hold}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.HoldDesc}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsHolding, Mode=TwoWay}"
+                                  IsEnabled="{Binding IsIdle}" />
+                    </Grid>
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Text="{DynamicResource Timer.Target}" />
+                        <Slider Grid.Column="1" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="0.0001"
+                                Minimum="{Binding SliderMin, Mode=OneWay}" Maximum="{Binding SliderMax, Mode=OneWay}"
+                                Value="{Binding TargetMs, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
+                        <TextBlock Grid.Column="2" Text="{Binding TargetText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Auto-ajuste y medición -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Timer.Tune}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.TuneDesc}" Margin="0,4,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Accent}" Command="{Binding AutoTuneCommand}" Content="{DynamicResource Timer.TuneButton}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource Button.Ghost}" Command="{Binding CancelTuneCommand}" Content="{DynamicResource Common.Cancel}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource Button.Ghost}" Command="{Binding MeasureCommand}" Content="{DynamicResource Timer.MeasureButton}" />
+                    </StackPanel>
+
+                    <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,14,0,0" Value="{Binding TuneProgress, Mode=OneWay}"
+                                 Visibility="{Binding IsTuning, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Muted}" Margin="0,10,0,0"
+                               Visibility="{Binding StatusText, Converter={StaticResource StringToVis}}" />
+
+                    <Border Background="#0F1017" CornerRadius="8" Padding="14,12" Margin="0,14,0,0"
+                            Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding ResultText}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" LineHeight="20" />
+                    </Border>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,10,0,0" Text="{DynamicResource Timer.DeltaNote}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Modo global -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Timer.Global}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.GlobalDesc}" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding GlobalStatusText}" Foreground="{DynamicResource Brush.AccentSoft}" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Button.Ghost}"
+                                Command="{Binding GlobalCommand}" Content="{Binding GlobalButtonText}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Segundo plano -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Timer.Background}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Timer.BackgroundDesc}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Button.Ghost}"
+                                Command="{Binding GoSettingsCommand}" Content="{DynamicResource Timer.GoSettings}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,12,0,0" Text="{DynamicResource Timer.BackgroundNote}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

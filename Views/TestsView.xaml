@@ -1,0 +1,287 @@
+<UserControl x:Class="WinForge.Views.TestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <UserControl.Resources>
+        <!-- Línea de resultado: icono de estado + texto -->
+        <DataTemplate x:Key="LineTemplate">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="18" Foreground="{Binding Brush}" Width="30" VerticalAlignment="Top" />
+                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Tests.Title}" />
+            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Tests.Subtitle}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <ListBox Grid.Row="1" Style="{StaticResource TabStripListBox}" Margin="0,0,0,10" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,14,24">
+
+                <!-- ============ Salud del sistema (latencia DPC) ============ -->
+                <StackPanel Visibility="{Binding ShowHealth, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Health.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Health.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,12,0" Text="{DynamicResource Tests.Health.Desc}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource Button.Accent}" VerticalAlignment="Center" Command="{Binding RunHealthCommand}" Content="{DynamicResource Tests.Health.Run}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource ThinProgress}" Minimum="0" Maximum="1" Value="{Binding HealthProgress, Mode=OneWay}" Margin="0,12,0,0"
+                                         Visibility="{Binding HealthBusy, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding HealthStatus}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,10"
+                                       Visibility="{Binding HealthStatus, Converter={StaticResource StringToVis}}" />
+                            <ItemsControl ItemsSource="{Binding HealthLines}" ItemTemplate="{StaticResource LineTemplate}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Ratón ============ -->
+                <StackPanel Visibility="{Binding ShowMouse, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Mouse.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Mouse.Poll.Title}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{DynamicResource Tests.Mouse.Poll.Desc}" />
+                            <Border Background="{StaticResource Brush.Bg2}" CornerRadius="10" Height="140">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding MouseText}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentSoft}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding MousePeakText}" Style="{StaticResource Text.Hint}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding ResetMouseCommand}" Content="{DynamicResource Tests.Reset}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Mouse.Cps.Title}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{DynamicResource Tests.Mouse.Cps.Desc}" />
+                            <Border x:Name="ClickArea" Background="{StaticResource Brush.Bg2}" CornerRadius="10" Height="120" Cursor="Hand" MouseLeftButtonDown="OnClickArea">
+                                <TextBlock Text="{Binding CpsText}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Teclado ============ -->
+                <StackPanel Visibility="{Binding ShowKeyboard, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Keys.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Keys.Title}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" Text="{DynamicResource Tests.Keys.Desc}" />
+                            <Border x:Name="KeysArea" Background="{StaticResource Brush.Bg2}" CornerRadius="10" MinHeight="140" Focusable="True" BorderThickness="1" BorderBrush="Transparent"
+                                    MouseLeftButtonDown="OnKeysAreaClick">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
+                                    <TextBlock Text="{Binding KeysText}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+                                    <TextBlock Text="{Binding KeysCountText}" Style="{StaticResource Text.Hint}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding ResetKeysCommand}" Content="{DynamicResource Tests.Reset}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Monitor ============ -->
+                <StackPanel Visibility="{Binding ShowMonitor, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Monitor.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Monitor.Hz.Title}" />
+                            <TextBlock Text="{Binding MonitorText}" TextWrapping="Wrap" Margin="0,8,0,10" />
+                            <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Command="{Binding RefreshMonitorCommand}" Content="{DynamicResource Tests.Refresh}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Monitor.Pixels.Title}" />
+                                <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,12,0" Text="{DynamicResource Tests.Monitor.Pixels.Desc}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource Button.Accent}" VerticalAlignment="Center" Command="{Binding DeadPixelsCommand}" Content="{DynamicResource Tests.Monitor.Pixels.Run}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Mando ============ -->
+                <StackPanel Visibility="{Binding ShowGamepad, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Pad.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{Binding PadStatus}" />
+                            <Grid Margin="0,12,0,0" Height="150" Visibility="{Binding PadConnected, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource Brush.Bg2}" CornerRadius="10" Margin="0,0,6,0">
+                                    <Viewbox Stretch="Uniform" Margin="12">
+                                        <Canvas Width="100" Height="100">
+                                            <Ellipse Width="96" Height="96" Canvas.Left="2" Canvas.Top="2" Stroke="{StaticResource Brush.Border}" StrokeThickness="1.5" />
+                                            <Ellipse x:Name="LeftDot" Width="10" Height="10" Fill="{DynamicResource Brush.Accent}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Border Grid.Column="1" Background="{StaticResource Brush.Bg2}" CornerRadius="10" Margin="6,0,0,0">
+                                    <Viewbox Stretch="Uniform" Margin="12">
+                                        <Canvas Width="100" Height="100">
+                                            <Ellipse Width="96" Height="96" Canvas.Left="2" Canvas.Top="2" Stroke="{StaticResource Brush.Border}" StrokeThickness="1.5" />
+                                            <Ellipse x:Name="RightDot" Width="10" Height="10" Fill="{DynamicResource Brush.Accent}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding PadButtons}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentSoft}" Margin="0,12,0,0" />
+                            <TextBlock Text="{Binding PadSticks}" Style="{StaticResource Text.Hint}" Margin="0,4,0,0" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Style="{StaticResource Button.Accent}" Margin="0,0,8,0" Command="{Binding MeasureHzCommand}" Content="{DynamicResource Tests.Pad.MeasureHz}" />
+                                <Button Style="{StaticResource Button.Ghost}" Command="{Binding MeasureDriftCommand}" Content="{DynamicResource Tests.Pad.MeasureDrift}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding PadResult}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold"
+                                       Visibility="{Binding PadResult, Converter={StaticResource StringToVis}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Disco ============ -->
+                <StackPanel Visibility="{Binding ShowDisk, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Disk.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Disk.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,12,0" Text="{DynamicResource Tests.Disk.Desc}" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" Width="90" VerticalAlignment="Center" Margin="0,0,10,0" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}" />
+                                <Button Grid.Column="2" Style="{StaticResource Button.Accent}" VerticalAlignment="Center" Command="{Binding RunDiskCommand}" Content="{DynamicResource Tests.Disk.Run}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource ThinProgress}" IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding DiskBusy, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding DiskStatus}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,10"
+                                       Visibility="{Binding DiskStatus, Converter={StaticResource StringToVis}}" />
+                            <ItemsControl ItemsSource="{Binding DiskLines}" ItemTemplate="{StaticResource LineTemplate}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Memoria (diagnóstico de Windows) ============ -->
+                <StackPanel Visibility="{Binding ShowMemory, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Memory.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Memory.Title}" />
+                                <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,12,0" Text="{DynamicResource Tests.Memory.Desc}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource Button.Accent}" VerticalAlignment="Center" Command="{Binding LaunchMemoryCommand}" Content="{DynamicResource Tests.Memory.Run}" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Tests.Memory.Last.Title}" />
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding MemoryGlyph}" FontFamily="{StaticResource Font.Icons}" FontSize="18" Foreground="{Binding MemoryBrush}" Width="30" VerticalAlignment="Top" />
+                                <TextBlock Grid.Column="1" Text="{Binding MemoryStatus}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+                            </Grid>
+                            <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding RefreshMemoryCommand}" Content="{DynamicResource Tests.Memory.Refresh}" />
+                            <TextBlock Style="{StaticResource Text.Hint}" TextWrapping="Wrap" Margin="0,14,0,0" Text="{DynamicResource Tests.Memory.Tip}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============ Reflejos ============ -->
+                <StackPanel Visibility="{Binding ShowReflex, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tests.Reflex.Help}" />
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Border x:Name="ReflexArea" CornerRadius="12" Height="220" Cursor="Hand" MouseLeftButtonDown="OnReflexArea">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource Brush.Bg2}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ReflexState}" Value="Waiting">
+                                                <Setter Property="Background" Value="#7F1D1D" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ReflexState}" Value="Go">
+                                                <Setter Property="Background" Value="#15803D" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ReflexState}" Value="TooSoon">
+                                                <Setter Property="Background" Value="#92400E" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding ReflexPrompt}" FontSize="26" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                            </Border>
+                            <TextBlock Text="{Binding ReflexText}" FontWeight="SemiBold" Margin="0,12,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

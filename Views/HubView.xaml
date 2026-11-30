@@ -1,0 +1,28 @@
+﻿<UserControl x:Class="WinForge.Views.HubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Pestañas del grupo: solo si tiene más de una pantalla -->
+        <Border Margin="0,0,14,10" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1"
+                Visibility="{Binding ShowTabs, Converter={StaticResource BoolToVis}}">
+            <ListBox Style="{StaticResource HubTabs}" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" ToolTip="{Binding Description}">
+                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="14" VerticalAlignment="Center" Margin="0,1,7,0" />
+                            <TextBlock Text="{Binding Title}" FontSize="12.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
+    </Grid>
+</UserControl>

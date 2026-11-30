@@ -1,0 +1,197 @@
+<UserControl x:Class="WinForge.Views.GameModeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Game.Title}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Game.Subtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource InfoBox}" Margin="0,0,0,16">
+                <TextBlock TextWrapping="Wrap" Text="{DynamicResource Game.Help}" />
+            </Border>
+
+            <!-- Estado -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding StatusTitle}" FontSize="18" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Good}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Enable}" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled, Mode=TwoWay}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Juegos -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Game.Games}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Game.GamesDesc}" Margin="0,4,0,12" />
+
+                    <ItemsControl ItemsSource="{Binding Games}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Brush.Bg2}" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding PlaytimeText}" Style="{StaticResource Text.Hint}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource Button.Ghost}" Padding="10,4" FontSize="12" Margin="0,0,6,0"
+                                                        Command="{Binding ToggleOptionsCommand}" Content="{DynamicResource Game.Option.Toggle}" />
+                                                <Button Style="{StaticResource Button.Ghost}" Padding="10,4" FontSize="12"
+                                                        Command="{Binding RemoveCommand}" Content="{DynamicResource Common.Delete}" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Ajustes solo de este juego: el estado sale del registro de Windows -->
+                                        <StackPanel Margin="0,10,0,2" Visibility="{Binding Expanded, Converter={StaticResource BoolToVis}}">
+                                            <CheckBox IsChecked="{Binding CpuHigh, Mode=TwoWay}" Content="{DynamicResource Game.Option.Cpu}" />
+                                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Option.CpuHint}" Margin="26,1,0,8" TextWrapping="Wrap" />
+                                            <CheckBox IsChecked="{Binding IoHigh, Mode=TwoWay}" Content="{DynamicResource Game.Option.Io}" />
+                                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Option.IoHint}" Margin="26,1,0,8" TextWrapping="Wrap" />
+                                            <CheckBox IsChecked="{Binding GpuHigh, Mode=TwoWay}" IsEnabled="{Binding HasPath}" Content="{DynamicResource Game.Option.Gpu}" />
+                                            <CheckBox IsChecked="{Binding FsoOff, Mode=TwoWay}" IsEnabled="{Binding HasPath}" Margin="0,8,0,0" Content="{DynamicResource Game.Option.Fso}" />
+                                            <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Option.NoPath}" Margin="26,4,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding HasPath, Converter={StaticResource InverseBoolToVis}}" />
+                                            <TextBlock Foreground="{StaticResource Brush.Warn}" FontSize="12" Text="{Binding OptionError}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                       Visibility="{Binding HasOptionError, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Buscar en Steam, Epic, GOG… -->
+                    <Border Background="{StaticResource Brush.Bg2}" CornerRadius="8" Padding="14,12" Margin="0,2,0,6">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" Text="{DynamicResource Game.Scan.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Hint}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{DynamicResource Game.Scan.Desc}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource Button.Accent}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                        Command="{Binding ScanStoresCommand}" Content="{DynamicResource Game.Scan.Button}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource ThinProgress}" IsIndeterminate="True" Margin="0,10,0,0"
+                                         Visibility="{Binding Scanning, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Visibility="{Binding ScanStatus, Converter={StaticResource StringToVis}}" />
+                            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><ItemsControl ItemsSource="{Binding Found}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding AlreadyAdded, Converter={StaticResource InverseBool}}" Margin="0,4,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Hint}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl></ScrollViewer>
+                            <Button Style="{StaticResource Button.Accent}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding AddFoundCommand}"
+                                    Content="{DynamicResource Game.Scan.AddSelected}" Visibility="{Binding HasFound, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Game.AddRunning}" Margin="0,12,0,6" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Running}" SelectedItem="{Binding SelectedRunning, Mode=TwoWay}" DropDownOpened="OnRunningOpened" />
+                        <Button Grid.Column="1" Style="{StaticResource Button.Ghost}" Margin="8,0,0,0"
+                                Command="{Binding RefreshRunningCommand}" Content="{DynamicResource Game.Refresh}" />
+                        <Button Grid.Column="2" Style="{StaticResource Button.Accent}" Margin="8,0,0,0"
+                                Command="{Binding AddRunningCommand}" Content="{DynamicResource Game.Add}" />
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Game.AddPopular}" Margin="0,0,0,6" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="PopularBox" SelectedItem="{Binding SelectedPopular, Mode=TwoWay}" />
+                        <Button Grid.Column="1" Style="{StaticResource Button.Accent}" Margin="8,0,0,0"
+                                Command="{Binding AddPopularCommand}" Content="{DynamicResource Game.Add}" />
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Game.AddManual}" Margin="0,0,0,6" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding NewGameName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Grid.Column="1" Style="{StaticResource Button.Accent}" Margin="8,0,0,0"
+                                Command="{Binding AddGameCommand}" Content="{DynamicResource Game.Add}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.AddManualHint}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Qué se hace al jugar -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Game.WhatTitle}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Game.WhatDesc}" Margin="0,4,0,10" />
+
+                    <CheckBox IsChecked="{Binding RaisePriority, Mode=TwoWay}" Margin="0,6,0,0" Content="{DynamicResource Game.Opt.Priority}" />
+                    <CheckBox IsChecked="{Binding CleanRam, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Ram}" />
+                    <CheckBox IsChecked="{Binding HoldTimer, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Timer}" />
+                    <CheckBox IsChecked="{Binding MaxPowerPlan, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Power}" />
+                    <CheckBox IsChecked="{Binding PrioritizeAudio, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Audio}" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Opt.AudioHint}" Margin="26,2,0,0" TextWrapping="Wrap" />
+                    <CheckBox IsChecked="{Binding PauseServices, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Services}" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{Binding PausedServicesText, StringFormat={}{0}}" Margin="26,2,0,0" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Opt.ServicesHint}" Margin="26,2,0,0" TextWrapping="Wrap" />
+                    <CheckBox IsChecked="{Binding SilenceNotifications, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Silence}" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Opt.SilenceHint}" Margin="26,2,0,0" TextWrapping="Wrap" />
+
+                    <CheckBox IsChecked="{Binding ReduceBackground, Mode=TwoWay}" Margin="0,8,0,0" Content="{DynamicResource Game.Opt.Reduce}" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Text="{DynamicResource Game.Opt.ReduceHint}" Margin="26,2,0,6" />
+                    <TextBox Text="{Binding ReduceListText, Mode=TwoWay}" Margin="26,0,0,0" />
+
+                    <CheckBox IsChecked="{Binding PauseBackground, Mode=TwoWay}" Margin="0,14,0,0" Content="{DynamicResource Game.Opt.Pause}" />
+                    <TextBlock Style="{StaticResource Text.Hint}" Foreground="{StaticResource Brush.Warn}" Text="{DynamicResource Game.Opt.PauseHint}" Margin="26,2,0,6" />
+                    <TextBox Text="{Binding PauseListText, Mode=TwoWay}" Margin="26,0,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

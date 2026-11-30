@@ -1,0 +1,138 @@
+<UserControl x:Class="WinForge.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource Brush.Text}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,24">
+
+            <!-- Cabecera -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Dashboard.Title}" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{DynamicResource Dashboard.Subtitle}" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ScanProgressText}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,14,0"
+                               Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+                    <Button Style="{StaticResource Button.Accent}" Command="{Binding ScanCommand}"
+                            Content="{DynamicResource Dashboard.ScanButton}" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1.4*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Nivel de optimización -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dashboard.Score}" />
+                        <TextBlock Text="{Binding ScoreText}" FontSize="58" FontWeight="Bold" Margin="0,6,0,6"
+                                   Foreground="{DynamicResource Brush.AccentSoft}" />
+                        <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding Score, Mode=OneWay}" />
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Muted}" Margin="0,12,0,0" />
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dashboard.ActiveTweaks}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ActiveTweaksText}" FontWeight="SemiBold" />
+                        </Grid>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dashboard.LastScan}" />
+                            <TextBlock Grid.Column="1" Text="{Binding LastScanText}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Métricas en vivo -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource Dashboard.Cpu}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding CpuPercent, StringFormat={}{0:0}%}" />
+                        </Grid>
+                        <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding CpuPercent, Mode=OneWay}" Margin="0,6,0,16" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource Dashboard.Ram}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" />
+                        </Grid>
+                        <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding RamPercent, Mode=OneWay}" Margin="0,6,0,16" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource Dashboard.Disk}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding DiskDetail}" Style="{StaticResource Text.Muted}" />
+                        </Grid>
+                        <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding DiskPercent, Mode=OneWay}" Margin="0,6,0,16" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource Dashboard.Uptime}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Uptime}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Recomendaciones -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Dashboard.Recommendations}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dashboard.NoRecommendations}" Margin="0,10,0,0"
+                               Visibility="{Binding HasRecommendations, Converter={StaticResource InverseBoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding Recommendations}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Brush.Bg2}" CornerRadius="8" Padding="14,12" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0" />
+                                            <TextBlock Text="{Binding ImpactLabel}" Foreground="{DynamicResource Brush.AccentSoft}" FontSize="12" Margin="0,5,0,0" />
+                                            <TextBlock Text="{Binding Error}" Foreground="{StaticResource Brush.Bad}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                       Visibility="{Binding Error, Converter={StaticResource StringToVis}}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource Button.Ghost}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                                Command="{Binding ApplyCommand}" Content="{DynamicResource Common.Apply}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,368 @@
+﻿<Window x:Class="WinForge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WinForge.ViewModels"
+        xmlns:views="clr-namespace:WinForge.Views"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{DynamicResource App.Title}"
+        Icon="app.ico"
+        Width="1240" Height="800" MinWidth="1100" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Brush.Bg0}"
+        TextElement.Foreground="{StaticResource Brush.Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <!-- Sin la barra de título de Windows: la barra de la app (arriba a la derecha) trae minimizar, maximizar y cerrar -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:HubViewModel}"><views:HubView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TweaksViewModel}"><views:TweaksView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RamViewModel}"><views:RamView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TimerViewModel}"><views:TimerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfilesViewModel}"><views:ProfilesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GameModeViewModel}"><views:GameModeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProcessesViewModel}"><views:ProcessesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StartupViewModel}"><views:StartupView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NetworkViewModel}"><views:NetworkView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CleanerViewModel}"><views:CleanerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DiskAnalyzerViewModel}"><views:DiskAnalyzerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AppsViewModel}"><views:AppsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MonitorViewModel}"><views:MonitorView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OverlayViewModel}"><views:OverlayView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RepairViewModel}"><views:RepairView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CheckViewModel}"><views:CheckView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CatalogViewModel}"><views:CatalogView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CrosshairViewModel}"><views:CrosshairView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AppTuningViewModel}"><views:AppTuningView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestsViewModel}"><views:TestsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StutterViewModel}"><views:StutterView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PowerViewModel}"><views:PowerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VibranceViewModel}"><views:VibranceView /></DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= Barra lateral ================= -->
+        <!-- ZIndex alto: el panel de resultados del buscador, que sale por la derecha del menú, se dibuja por encima del contenido -->
+        <Border Grid.RowSpan="2" Panel.ZIndex="10" Background="{StaticResource Brush.Bg1}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+            <Grid Margin="14,18,14,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="6,0,0,16">
+                    <Image Source="logo.png" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource App.Name}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.AccentSoft}" />
+                        <TextBlock Text="{DynamicResource App.Tagline}" Style="{StaticResource Text.Muted}" FontSize="10.5" Margin="0,1,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Buscador global: Ctrl+K desde cualquier sitio -->
+                <Grid Grid.Row="1" Margin="0,0,0,10" Panel.ZIndex="5">
+                    <TextBox x:Name="SearchBox" Padding="34,8,50,8" FontSize="13"
+                             Text="{Binding Search.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             GotKeyboardFocus="OnSearchGotFocus" LostKeyboardFocus="OnSearchLostFocus" PreviewKeyDown="OnSearchKeyDown" />
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="14" Foreground="{StaticResource Brush.TextMuted}"
+                               VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False" />
+                    <TextBlock Text="{DynamicResource Search.Placeholder}" Foreground="{StaticResource Brush.TextMuted}" FontSize="13"
+                               VerticalAlignment="Center" Margin="42,0,50,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Search.HasQuery}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Padding="6,1" CornerRadius="5" Background="#22FFFFFF"
+                            IsHitTestVisible="False" Visibility="{Binding Search.HasQuery, Converter={StaticResource InverseBoolToVis}}">
+                        <TextBlock Text="Ctrl K" FontSize="10" Foreground="{StaticResource Brush.TextMuted}" />
+                    </Border>
+
+                    <!-- Panel de resultados DENTRO de la ventana (no una ventana flotante aparte): se mueve y se cierra con la app.
+                         El Canvas de tamaño 0 evita que el panel empuje el resto del menú. -->
+                    <Canvas Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Border x:Name="ResultsBorder" Canvas.Left="0" Canvas.Top="42" Width="480" MaxHeight="460" Padding="8" CornerRadius="12" Cursor="Arrow"
+                                Visibility="{Binding Search.IsOpen, Converter={StaticResource BoolToVis}}"
+                                Background="{StaticResource Brush.Bg1}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.5" Color="Black" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Search.Ideas}" Style="{StaticResource Text.Hint}" Margin="8,4,8,6"
+                                           Visibility="{Binding Search.IsSuggestions, Converter={StaticResource BoolToVis}}" />
+
+                                <ListBox x:Name="ResultsList" Style="{StaticResource FlatListBox}" ItemsSource="{Binding Search.Results}"
+                                         SelectedIndex="{Binding Search.SelectedIndex, Mode=TwoWay}" MaxHeight="400"
+                                         PreviewMouseLeftButtonUp="OnResultClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="17"
+                                                           Foreground="{DynamicResource Brush.AccentSoft}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,10,0">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11.5"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding KindLabel}" FontSize="10.5" Foreground="{StaticResource Brush.TextMuted}" />
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <StackPanel Margin="10,10,10,8" Visibility="{Binding Search.NoResults, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Search.NoResultsText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Search.NoResults.Tip}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Canvas>
+                </Grid>
+
+                <!-- Las secciones de la app: cada una agrupa varias pantallas que se eligen con pestañas arriba -->
+                <ListBox x:Name="NavList" Grid.Row="2" Style="{StaticResource NavListBox}"
+                         Visibility="{Binding CompactMenu, Converter={StaticResource BoolToVis}}"
+                         ItemsSource="{Binding Hubs}" SelectedItem="{Binding SelectedMainHub, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Description}">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="18" Width="32" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Title}" FontSize="14.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- Menú clásico (Ajustes → Diseño del menú): la lista completa de pantallas, con margen derecho negativo para la barra de desplazamiento -->
+                <ListBox x:Name="ClassicNavList" Grid.Row="2" Style="{StaticResource ClassicNavListBox}" Margin="0,0,-10,0"
+                         Visibility="{Binding ClassicMenu, Converter={StaticResource BoolToVis}}"
+                         ItemsSource="{Binding ClassicEntries}" SelectedItem="{Binding SelectedClassic, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsItem, Converter={StaticResource BoolToVis}}" ToolTip="{Binding Description}">
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="16" Width="26" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Title}" FontSize="10.5" FontWeight="SemiBold" Margin="2,10,0,0" Foreground="{StaticResource Brush.TextMuted}"
+                                           Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Pie fijo: Ajustes e idioma siempre a mano, sin ocupar sitio en la lista -->
+                <StackPanel Grid.Row="3" Margin="0,8,0,0">
+                    <Button Command="{Binding OpenSettingsCommand}" Style="{StaticResource NavFooterButton}" ToolTip="{DynamicResource Hub.Settings.Desc}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="{StaticResource Font.Icons}" FontSize="16" Width="26" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Hub.Settings}" FontSize="14.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <ComboBox Margin="0,6,0,0" ItemsSource="{Binding Language.Languages}" DisplayMemberPath="NativeName" SelectedValuePath="Code"
+                              ToolTip="{DynamicResource Lang.Select}"
+                              SelectedValue="{Binding Language.SelectedCode, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                </StackPanel>            </Grid>
+        </Border>
+
+        <!-- ================= Barra de título propia ================= -->
+        <views:TitleBar Grid.Column="1" VerticalAlignment="Top" />
+
+        <!-- ================= Contenido ================= -->
+        <Grid Grid.Column="1" Grid.Row="1" Margin="28,4,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel>
+            <!-- Versión nueva de la app: se instala encima en silencio y se vuelve a abrir sola -->
+            <Border Background="{DynamicResource Brush.AccentTint10}" BorderBrush="{DynamicResource Brush.AccentBorder}" BorderThickness="1" CornerRadius="8"
+                    Padding="14,10" Margin="0,0,14,14"
+                    Visibility="{Binding Update.HasUpdate, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Update.AvailableTitle}" />
+                        <TextBlock Style="{StaticResource Text.Hint}" Text="{Binding Update.Status}" Visibility="{Binding Update.Status, Converter={StaticResource StringToVis}}" />
+                        <ProgressBar Style="{StaticResource ThinProgress}" Minimum="0" Maximum="1" Value="{Binding Update.Progress, Mode=OneWay}" Margin="0,6,0,0"
+                                     Visibility="{Binding Update.IsDownloading, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0">
+                        <Button Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12" Margin="0,0,8,0" Command="{Binding Update.ShowNotesCommand}" Content="{DynamicResource Update.WhatsNew}" />
+                        <Button Style="{StaticResource Button.Accent}" Padding="14,5" FontSize="12" Command="{Binding Update.InstallCommand}" Content="{DynamicResource Update.Install}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Background="#18F5A524" BorderBrush="{StaticResource Brush.Warn}" BorderThickness="1" CornerRadius="8"
+                    Padding="12,5" Margin="0,0,14,10"
+                    Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Foreground="{StaticResource Brush.Warn}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Text="{DynamicResource App.NotElevated}" />
+                    <Button Grid.Column="1" Style="{StaticResource Button.Ghost}" Padding="10,3" FontSize="12" Margin="14,0,0,0"
+                            Command="{Binding Settings.RestartAsAdminCommand}" Content="{DynamicResource App.RestartAdmin}" />
+                </Grid>
+            </Border>
+            </StackPanel>
+
+            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
+        </Grid>
+
+        <!-- ================= Recorrido guiado: tarjeta flotante que explica cada sección ================= -->
+        <Border Grid.Column="1" Grid.Row="1" Panel.ZIndex="90" Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,30"
+                Style="{StaticResource Card}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1.5"
+                Visibility="{Binding Onboarding.Touring, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Text="{Binding Onboarding.TourCounter}" Style="{StaticResource Text.Hint}" />
+                <TextBlock Text="{Binding Onboarding.TourTitle}" Style="{StaticResource Text.Section}" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Onboarding.TourText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12" Command="{Binding Onboarding.TourCloseCommand}" Content="{DynamicResource Tour.Close}" />
+                    <Button Grid.Column="2" Style="{StaticResource Button.Ghost}" Padding="12,5" FontSize="12" Margin="0,0,8,0" Command="{Binding Onboarding.TourBackCommand}" Content="{DynamicResource Tour.Back}" />
+                    <Button Grid.Column="3" Style="{StaticResource Button.Accent}" Padding="16,5" FontSize="12" Command="{Binding Onboarding.TourNextCommand}" Content="{Binding Onboarding.TourNextText}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ================= Bienvenida de la primera vez ================= -->
+        <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" Panel.ZIndex="100" Visibility="{Binding Onboarding.IsOpen, Converter={StaticResource BoolToVis}}">
+            <Grid.Resources>
+                <DataTemplate x:Key="ScanLine">
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="16" Foreground="{Binding Brush}" Width="28" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Grid>
+                </DataTemplate>
+            </Grid.Resources>
+            <Border Background="#E60B0C10" />
+            <Border Style="{StaticResource Card}" Width="700" MaxHeight="660" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30">
+                <Grid>
+                    <!-- Paso 1: bienvenida -->
+                    <StackPanel Visibility="{Binding Onboarding.Step0, Converter={StaticResource BoolToVis}}">
+                        <Image Source="logo.png" Width="72" Height="72" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="{DynamicResource Welcome.Title}" FontSize="26" FontWeight="SemiBold" Margin="0,14,0,0" />
+                        <TextBlock Text="{DynamicResource Welcome.Text}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Text="{DynamicResource Welcome.Promise}" TextWrapping="Wrap" Margin="0,14,0,0" Foreground="{DynamicResource Brush.AccentSoft}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" Command="{Binding Onboarding.SkipCommand}" Content="{DynamicResource Welcome.Skip}" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding Onboarding.NextCommand}" Content="{DynamicResource Welcome.Start}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Paso 2: escaneo -->
+                    <StackPanel Visibility="{Binding Onboarding.Step1, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource Welcome.Scan.Title}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Onboarding.ScanSummary}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                        <ProgressBar Style="{StaticResource ThinProgress}" Minimum="0" Maximum="1" Value="{Binding Onboarding.ScanProgress, Mode=OneWay}" Margin="0,0,0,12" />
+                        <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Onboarding.ScanLines}" ItemTemplate="{StaticResource ScanLine}" />
+                        </ScrollViewer>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" Command="{Binding Onboarding.SkipCommand}" Content="{DynamicResource Welcome.Skip}" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding Onboarding.NextCommand}" Content="{DynamicResource Welcome.Continue}"
+                                    Visibility="{Binding Onboarding.ScanDone, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Paso 3: para qué usas el PC -->
+                    <StackPanel Visibility="{Binding Onboarding.Step2, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource Welcome.Motive.Title}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource Welcome.Motive.Desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,12" />
+                        <ItemsControl ItemsSource="{Binding Onboarding.Motives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.Onboarding.ChooseMotiveCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Stretch" Margin="0,0,0,8" Padding="16,12" Cursor="Hand" BorderThickness="1.5" Background="{StaticResource Brush.Bg2}" Foreground="{StaticResource Brush.Text}">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter />
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icons}" FontSize="24" Foreground="{DynamicResource Brush.AccentSoft}" Width="44" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" />
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Hint}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Onboarding.ApplyStatus}" Style="{StaticResource Text.Muted}" Margin="0,6,0,0"
+                                   Visibility="{Binding Onboarding.ApplyStatus, Converter={StaticResource StringToVis}}" />
+                        <TextBlock Style="{StaticResource Text.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" Text="{DynamicResource Welcome.RestoreNote}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" Command="{Binding Onboarding.JustLookCommand}" Content="{DynamicResource Welcome.JustLook}" />
+                            <Button Style="{StaticResource Button.Accent}" Command="{Binding Onboarding.ApplyCommand}" Content="{Binding Onboarding.SelectedMotiveText}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>    </Grid>
+</Window>

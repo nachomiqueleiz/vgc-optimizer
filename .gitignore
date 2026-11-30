@@ -1,0 +1,15 @@
+# Resultados de compilacion
+bin/
+obj/
+dist/
+dist-standalone/
+installer/Output/
+*_wpftmp.csproj
+
+# Editores
+.vs/
+*.user
+.idea/
+
+# Archivos sueltos
+*.zip

@@ -1,0 +1,74 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Solo para el icono de la bandeja (NotifyIcon); el resto de la interfaz es WPF -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+
+    <AssemblyName>VGCOptimizer</AssemblyName>
+    <RootNamespace>WinForge</RootNamespace>
+    <Product>VGC Optimizer</Product>
+    <Version>1.3.3</Version>
+    <StartupObject>WinForge.Program</StartupObject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Copyright>Copyright © VGC Optimizer</Copyright>
+
+    <!-- Solo x64: las llamadas a ntdll (SYSTEM_MEMORY_LIST_INFORMATION) asumen punteros de 64 bits -->
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+
+    <!-- UAC: la app pide elevación al arrancar (Registro HKLM, servicios, bcdedit, memoria del kernel) -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+
+    <!-- Evita copiar carpetas de idiomas satélite de WPF-UI (el i18n propio vive en Localization/) -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- WFAC010: aviso de WinForms sobre el DPI del manifest; la app es WPF y gestiona el DPI con el manifest -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!-- Menos consumo en segundo plano: sin hilo de GC concurrente y sin servidor de GC -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>false</TieredPGO>
+
+    <!-- Publicación en un único .exe -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms + WPF a la vez: sin estos usings globales no hay nombres ambiguos (Application, MessageBox, Button…) -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- El icono también como recurso: lo usa la ventana principal y la bandeja -->
+    <Resource Include="app.ico" />
+    <Resource Include="logo.png" />
+    <Resource Include="egg.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Vencord compilado con nuestros plugins (se genera con actualizar-vencord.bat). DiscordService lo copia sobre el Vencord oficial. -->
+    <EmbeddedResource Include="Vencord\bundle\*" LogicalName="VencordBundle/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="3.0.5" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <!-- Contadores de rendimiento de Windows (GPU, disco) para el Monitor -->
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+</Project>
